@@ -4,8 +4,8 @@ import argparse
 import json
 import sys
 
-CORE_REVISION = "11152cfb83ec47174a21ad76fd4c9e811c93602f"
-CORE_REF = "11152cfb83ec47174a21ad76fd4c9e811c93602f"
+CORE_REVISION = "e0ed84a41c951927b8689cc93a0a8aab83f66779"
+CORE_REF = "e0ed84a41c951927b8689cc93a0a8aab83f66779"
 CORE_SOURCE = f"git+https://github.com/ElevenID/marty-core?rev={CORE_REF}#{CORE_REVISION}"
 CORE_CRATES = {
     "marty-canonical-digest",
@@ -32,13 +32,13 @@ ISOMDL_REVISION = "fc3aaa2628cd106d4f36f50c957d7f33211f8a5e"
 ISOMDL_SOURCE = (
     f"git+https://github.com/ElevenID/isomdl-elevenid?rev={ISOMDL_REVISION}#{ISOMDL_REVISION}"
 )
-SSI_REVISION = "8b546ef5dbcd6e806ec1c26a0c05296515798429"
+SSI_REVISION = "21696b2e9933fcbba04331e6bb1509e01a25fb7b"
 SSI_SOURCE = f"git+https://github.com/ElevenID/ssi-elevenid?rev={SSI_REVISION}#{SSI_REVISION}"
 LINKED_DATA_REVISION = "6f86efc1579033e14ff2ad7d115ca0857e16a67f"
 LINKED_DATA_SOURCE = (
     f"git+https://github.com/ElevenID/ssi-elevenid?rev={LINKED_DATA_REVISION}#{LINKED_DATA_REVISION}"
 )
-SD_JWT_REVISION = "9fc75ab0befe6b7f80987acd8b740baead40ee76"
+SD_JWT_REVISION = "929877e0671cd81f383a9698be6966ad791e6e83"
 SD_JWT_SOURCE = f"git+https://github.com/ElevenID/sd-jwt-rust?rev={SD_JWT_REVISION}#{SD_JWT_REVISION}"
 SD_JWT_FEATURES = {"crypto-provider", "issuer-planning", "issuer-completion", "verifier"}
 JWT_VERSION = "11.1.0"

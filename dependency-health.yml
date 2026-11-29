@@ -10,15 +10,15 @@ dependencies:
     decision: replace
     advisories: [GHSA-7gcf-g7xr-8hxj, RUSTSEC-2021-0127]
     tracking-issue: https://github.com/ElevenID/marty-credentials/issues/17
-    review-after: 2026-11-28
+    review-after: 2026-12-06
     rationale: >-
-      Re-reviewed 2026-11-20 against Cargo.lock, resolved native/Python/WASM metadata,
+      Re-reviewed 2026-11-29 against Cargo.lock, resolved native/Python/WASM metadata,
       and the upstream manifest at
       https://github.com/spruceid/ssi/blob/726f49e7fefbb726ff41deba331428088bfa782d/crates/claims/crates/jwt/Cargo.toml.
       Upstream still declares serde_with 2.3.2 and https://github.com/spruceid/ssi/pull/706
       remains closed unmerged. The exact retained ElevenID revision is
-      8b546ef5dbcd6e806ec1c26a0c05296515798429; its ssi-jwt 0.6.0 manifest at
-      https://github.com/ElevenID/ssi-elevenid/blob/8b546ef5dbcd6e806ec1c26a0c05296515798429/crates/claims/crates/jwt/Cargo.toml
+      21696b2e9933fcbba04331e6bb1509e01a25fb7b; its ssi-jwt 0.6.0 manifest at
+      https://github.com/ElevenID/ssi-elevenid/blob/21696b2e9933fcbba04331e6bb1509e01a25fb7b/crates/claims/crates/jwt/Cargo.toml
       has no serde_with dependency. GHSA-7gcf-g7xr-8hxj is fixed in serde_with 3.21.0;
       all three resolved graphs contain only 3.22.0, directly required by
       cedar-policy and cedar-policy-core 4.14.0. The reviewed advisory source is
@@ -29,7 +29,7 @@ dependencies:
       same ElevenID revision as its direct reverse dependency in all three graphs.
       Issue 17 retains the existing exception until a compatible SSI replacement;
       narrow SSI crates remain required by supported credential verification.
-      Keep this replacement decision under review at the 2026-11-28 checkpoint.
+      Re-review the parser replacement at the 2026-12-06 checkpoint.
   - package: linked-data
     ecosystem: rust
     owner: ElevenID
@@ -103,14 +103,14 @@ dependencies:
     decision: retain
     advisories: [RUSTSEC-2023-0071]
     tracking-issue: https://github.com/ElevenID/marty-core/issues/361
-    review-after: 2026-11-28
+    review-after: 2026-12-06
     rationale: >-
-      Re-reviewed 2026-11-20 against Cargo.lock, resolved native/Python/WASM metadata,
-      accepted Core revision 11152cfb83ec47174a21ad76fd4c9e811c93602f and
+      Re-reviewed 2026-11-29 against Cargo.lock, resolved native/Python/WASM metadata,
+      Core candidate e0ed84a41c951927b8689cc93a0a8aab83f66779 and
       https://rustsec.org/advisories/RUSTSEC-2023-0071.html.
       RustSec declares versions >=0.10.0 patched. The locked 0.9.10 remains affected.
       Its only direct reverse dependencies are marty-crypto and marty-verification
-      0.2.2 at that accepted Core revision, both requiring ^0.9 with default features
+      0.2.2 at that Core candidate, both requiring ^0.9 with default features
       disabled and std, sha2 and u64_digit selected.
       Reviewed Core RSA, ISO 9796 and DG15 call sites use public verification and
       public-key codecs; all three resolved graphs pass the existing KMS-only guard.
@@ -118,6 +118,6 @@ dependencies:
       or remove the affected copy. Upgrade through the coordinated Core migration
       in issue 361, then qualify RSA, certificate, JOSE, passport, mdoc, Python and
       WASM behavior before propagating its exact revision. Retain the explicit
-      advisory watch and existing exception for the 2026-11-28 migration checkpoint;
+      advisory watch at the 2026-12-06 migration checkpoint.
       https://github.com/ElevenID/marty-credentials/issues/17 retains consumer acceptance.
       The advisory remains unresolved in this graph, and remote key custody remains required.
