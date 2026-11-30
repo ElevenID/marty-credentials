@@ -10,16 +10,16 @@ rust-version = "1.95"
 repository = "https://github.com/ElevenID/marty-credentials"
 
 [workspace.dependencies]
-marty-python-adapters = { git = "https://github.com/ElevenID/marty-core", rev = "e0ed84a41c951927b8689cc93a0a8aab83f66779" }
+marty-python-adapters = { git = "https://github.com/ElevenID/marty-core", rev = "73256b72345b439a367de3f084ee00c1bef8c837" }
 # Core crates from marty-core
-marty-crypto = { git = "https://github.com/ElevenID/marty-core", rev = "e0ed84a41c951927b8689cc93a0a8aab83f66779", default-features = false, features = ["kms-only", "bbs-verification"] }
+marty-crypto = { git = "https://github.com/ElevenID/marty-core", rev = "73256b72345b439a367de3f084ee00c1bef8c837", default-features = false, features = ["kms-only", "bbs-verification"] }
 # Browser builds use the verification core; native bindings enable the LDAP-backed ICAO client.
-marty-verification = { git = "https://github.com/ElevenID/marty-core", rev = "e0ed84a41c951927b8689cc93a0a8aab83f66779", default-features = false, features = ["kms-only", "iaca", "csca"] }
-marty-status = { git = "https://github.com/ElevenID/marty-core", rev = "e0ed84a41c951927b8689cc93a0a8aab83f66779" }
+marty-verification = { git = "https://github.com/ElevenID/marty-core", rev = "73256b72345b439a367de3f084ee00c1bef8c837", default-features = false, features = ["kms-only", "iaca", "csca"] }
+marty-status = { git = "https://github.com/ElevenID/marty-core", rev = "73256b72345b439a367de3f084ee00c1bef8c837" }
 
 # PEM encoding
 pem-rfc7468 = { version = "1.0", features = ["alloc"] }
-marty-oid4vci = { git = "https://github.com/ElevenID/marty-core", rev = "e0ed84a41c951927b8689cc93a0a8aab83f66779", default-features = false, features = ["kms-only", "issuer", "verifier", "jwt_vc_json", "sd_jwt", "mso_mdoc"] }
+marty-oid4vci = { git = "https://github.com/ElevenID/marty-core", rev = "73256b72345b439a367de3f084ee00c1bef8c837", default-features = false, features = ["kms-only", "issuer", "verifier", "jwt_vc_json", "sd_jwt", "mso_mdoc"] }
 
 # PyO3 for Python bindings
 pyo3 = { version = "0.29.0", features = ["extension-module", "abi3-py311"] }
@@ -31,7 +31,7 @@ coset = { version = "0.4" }
 time = { version = "0.3", features = ["formatting", "parsing"] }
 
 # SD-JWT
-sd-jwt-rs = { git = "https://github.com/ElevenID/sd-jwt-rust", rev = "929877e0671cd81f383a9698be6966ad791e6e83", default-features = false, features = ["verifier"] }
+sd-jwt-rs = { git = "https://github.com/ElevenID/sd-jwt-rust", rev = "dc4c70aff0e703e1dd16d4f44425965f0f53be17", default-features = false, features = ["verifier"] }
 
 # JWT
 jsonwebtoken = { version = "11.1", default-features = false, features = ["use_pem"] }
@@ -64,49 +64,49 @@ strip = true
 
 [patch.crates-io]
 # Reuse the reviewed KMS-only Core crypto graph and compatibility adapters.
-bls12_381_plus = { git = "https://github.com/ElevenID/marty-core", rev = "e0ed84a41c951927b8689cc93a0a8aab83f66779" }
-elliptic-curve = { git = "https://github.com/ElevenID/marty-core", rev = "e0ed84a41c951927b8689cc93a0a8aab83f66779" }
-ecdsa = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-bbs = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-claims-core = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-core = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-crypto = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-eip712 = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-json-ld = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-contexts = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-rdf = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-caips = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-jwk = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-multicodec = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-claims = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-cose = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-data-integrity = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-data-integrity-core = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-jws = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-security = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-verification-methods = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-tzkey = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-verification-methods-core = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-data-integrity-suites = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-di-sd-primitives = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-dids-core = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-jwt = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-sd-jwt = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-vc = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-vc-jose-cose = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-dids = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-did-ethr = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-did-ion = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-did-jwk = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-did-method-key = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-did-pkh = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-did-tz = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-did-web = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-ssh = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-status = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-ucan = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-zcap-ld = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi-did-test = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
-ssi = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "21696b2e9933fcbba04331e6bb1509e01a25fb7b" }
+bls12_381_plus = { git = "https://github.com/ElevenID/marty-core", rev = "73256b72345b439a367de3f084ee00c1bef8c837" }
+elliptic-curve = { git = "https://github.com/ElevenID/marty-core", rev = "73256b72345b439a367de3f084ee00c1bef8c837" }
+ecdsa = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-bbs = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-claims-core = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-core = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-crypto = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-eip712 = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-json-ld = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-contexts = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-rdf = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-caips = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-jwk = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-multicodec = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-claims = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-cose = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-data-integrity = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-data-integrity-core = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-jws = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-security = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-verification-methods = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-tzkey = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-verification-methods-core = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-data-integrity-suites = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-di-sd-primitives = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-dids-core = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-jwt = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-sd-jwt = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-vc = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-vc-jose-cose = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-dids = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+did-ethr = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+did-ion = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+did-jwk = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+did-method-key = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+did-pkh = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+did-tz = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+did-web = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-ssh = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-status = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-ucan = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-zcap-ld = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi-did-test = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
+ssi = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "b1782727dff91f659622ebf1c45f582b72ff3840" }
 linked-data = { git = "https://github.com/ElevenID/ssi-elevenid", rev = "6f86efc1579033e14ff2ad7d115ca0857e16a67f" }
 isomdl = { git = "https://github.com/ElevenID/isomdl-elevenid", rev = "fc3aaa2628cd106d4f36f50c957d7f33211f8a5e" }

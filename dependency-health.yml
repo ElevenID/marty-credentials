@@ -17,8 +17,8 @@ dependencies:
       https://github.com/spruceid/ssi/blob/726f49e7fefbb726ff41deba331428088bfa782d/crates/claims/crates/jwt/Cargo.toml.
       Upstream still declares serde_with 2.3.2 and https://github.com/spruceid/ssi/pull/706
       remains closed unmerged. The exact retained ElevenID revision is
-      21696b2e9933fcbba04331e6bb1509e01a25fb7b; its ssi-jwt 0.6.0 manifest at
-      https://github.com/ElevenID/ssi-elevenid/blob/21696b2e9933fcbba04331e6bb1509e01a25fb7b/crates/claims/crates/jwt/Cargo.toml
+      b1782727dff91f659622ebf1c45f582b72ff3840; its ssi-jwt 0.6.0 manifest at
+      https://github.com/ElevenID/ssi-elevenid/blob/b1782727dff91f659622ebf1c45f582b72ff3840/crates/claims/crates/jwt/Cargo.toml
       has no serde_with dependency. GHSA-7gcf-g7xr-8hxj is fixed in serde_with 3.21.0;
       all three resolved graphs contain only 3.22.0, directly required by
       cedar-policy and cedar-policy-core 4.14.0. The reviewed advisory source is
@@ -106,7 +106,7 @@ dependencies:
     review-after: 2026-12-06
     rationale: >-
       Re-reviewed 2026-11-29 against Cargo.lock, resolved native/Python/WASM metadata,
-      Core candidate e0ed84a41c951927b8689cc93a0a8aab83f66779 and
+      Core candidate 73256b72345b439a367de3f084ee00c1bef8c837 and
       https://rustsec.org/advisories/RUSTSEC-2023-0071.html.
       RustSec declares versions >=0.10.0 patched. The locked 0.9.10 remains affected.
       Its only direct reverse dependencies are marty-crypto and marty-verification
