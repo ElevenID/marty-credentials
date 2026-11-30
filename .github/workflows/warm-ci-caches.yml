@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  MARTY_CORE_REVISION: 11152cfb83ec47174a21ad76fd4c9e811c93602f
+  MARTY_CORE_REVISION: 73256b72345b439a367de3f084ee00c1bef8c837
 
 jobs:
   core-python-wheels:
