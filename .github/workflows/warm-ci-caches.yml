@@ -113,6 +113,8 @@ jobs:
 
   rust:
     name: Warm Rust cache (${{ matrix.os }})
+    # Private-fork builds cannot populate either shared Rust cache.
+    if: github.event_name == 'workflow_dispatch' || vars.PRIVATE_FORKS_ENABLED != 'true'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     strategy:

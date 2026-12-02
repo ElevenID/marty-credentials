@@ -111,6 +111,16 @@ def test_optional_cache_action_contains_main_and_post_failure() -> None:
     assert 'echo "RUSTC_WRAPPER=" >> "$GITHUB_ENV"' in fallback
 
 
+def test_private_push_skips_only_rust_warming() -> None:
+    condition = "    if: github.event_name == 'workflow_dispatch' || vars.PRIVATE_FORKS_ENABLED != 'true'"
+    core, rust = WARM_CACHES.split("\n  rust:", 1)
+    rust, python = rust.split("\n  python:", 1)
+    assert condition in rust
+    assert condition not in core and condition not in python
+    assert "Restore exact pinned Core wheels" in core
+    assert "Populate the dependency download cache" in python
+
+
 def test_local_optional_cache_action_is_checked_out_before_every_use() -> None:
     ci_jobs = {
         "preflight": CI.split("  preflight:", 1)[1].split("\n  test-rust:", 1)[0],
