@@ -1,8 +1,42 @@
 # Marty Credentials
 
-This repository retains Rust credential bindings, remaining historical migration references, and binding/source-boundary tests. The deployed issuance service is Rust owned in [marty-ui](https://github.com/ElevenID/marty-ui); canonical credential and verification libraries are Rust owned in [marty-core](https://github.com/ElevenID/marty-core).
+Rust and WebAssembly credential bindings for the Marty Identity Platform. This
+repository maintains binding compatibility and verifies credential signing and
+verification boundaries. The deployed issuer lives in
+[marty-ui](https://github.com/ElevenID/marty-ui), and
+[marty-core](https://github.com/ElevenID/marty-core) owns the shared libraries
+and published native wheels.
 
-The Python issuance service was retired in [#311](https://github.com/ElevenID/marty-credentials/pull/311). The former `marty_credentials` Python convenience SDK is also retired; its supported Rust owners and SDK-only dispositions are documented in [the retirement guide](docs/rust-migrations/full-issuance-python-retirement.md#retired-sdk-ownership). The root `pyproject.toml` now builds an internal metadata-only test harness named `marty-credentials-test-harness`; it does not install an SDK or provide a signing path. Existing immutable Python images and releases remain historical records and the currently pinned production image until the governed beta transition; no new Python issuance image or SDK distribution is published.
+## Start here
+
+- **Deploy Marty** using the [application quickstart](https://github.com/ElevenID/marty-ui#readme).
+- **Work on the bindings** in [rust/marty-rs](rust/marty-rs/).
+- **Run interoperability tests** with the
+  [integration harness](https://github.com/ElevenID/marty-integration-tests#readme).
+
+From the repository root, run the focused source and wheel-pin checks with
+Python 3.11 or later:
+
+```sh
+python -m pip install pytest
+python -m pytest tests/unit/test_retired_python_source.py tests/unit/test_ci_core_wheel_pin.py
+```
+
+For native, WASM and hardware-backed signing checks, see
+[Development checks](#development-checks) and
+[Native build access](docs/private-native-builds.md). Report binding issues in
+[GitHub Issues](https://github.com/ElevenID/marty-credentials/issues).
+
+## Python migration status
+
+The Python issuance service was retired in
+[#311](https://github.com/ElevenID/marty-credentials/pull/311). The supported
+Rust owners of former Python SDK APIs are listed in the
+[retirement guide](docs/rust-migrations/full-issuance-python-retirement.md#retired-sdk-ownership).
+The root Python project packages metadata for the internal test harness.
+Existing immutable Python images and releases remain available for historical
+and deployment provenance. The application publishes supported deployments,
+and Core publishes the native wheels.
 
 ## Source layout
 
