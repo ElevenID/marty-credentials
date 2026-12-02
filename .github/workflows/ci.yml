@@ -1,8 +1,6 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
   merge_group:
@@ -669,16 +667,29 @@ jobs:
             const {data} = await github.rest.actions.listJobsForWorkflowRun({
               owner, repo, run_id: context.runId, filter: 'latest', per_page: 100,
             });
-            const created = new Date(run.created_at);
-            const rows = data.jobs.filter(job => job.started_at && job.completed_at).map(job => ({
-              name: job.name,
-              queue: Math.max(0, Math.round((new Date(job.started_at) - created) / 1000)),
-              run: Math.max(0, Math.round((new Date(job.completed_at) - new Date(job.started_at)) / 1000)),
-            })).sort((a, b) => b.run - a.run);
+            const runCreated = Date.parse(run.created_at);
+            const seconds = (ms) => Math.round(ms / 1000);
+            const rows = [];
+            for (const job of data.jobs) {
+              // An unassigned job can have placeholder timestamps.
+              if (!job.runner_name || job.status !== 'completed') continue;
+              const created = Date.parse(job.created_at);
+              const started = Date.parse(job.started_at);
+              const completed = Date.parse(job.completed_at);
+              if (!(runCreated <= created && created <= started && started <= completed)) continue;
+              rows.push({
+                name: job.name,
+                beforeJob: seconds(created - runCreated),
+                queue: seconds(started - created),
+                run: seconds(completed - started),
+              });
+            }
+            rows.sort((a, b) => b.run - a.run);
             const maxQueue = Math.max(0, ...rows.map(row => row.queue));
             core.summary.addHeading('CI performance').addTable([
-              [{data: 'Longest jobs', header: true}, {data: 'Queue', header: true}, {data: 'Runtime', header: true}],
-              ...rows.slice(0, 10).map(row => [row.name, `${row.queue}s`, `${row.run}s`]),
-            ]).addRaw(`Longest observed queue delay: ${maxQueue}s.`);
+              [{data: 'Longest jobs', header: true}, {data: 'Run to job creation', header: true},
+                {data: 'Runner wait', header: true}, {data: 'Runtime', header: true}],
+              ...rows.slice(0, 10).map(row => [row.name, `${row.beforeJob}s`, `${row.queue}s`, `${row.run}s`]),
+            ]).addRaw(`Longest observed runner wait: ${maxQueue}s.`);
             if (maxQueue > 300) core.warning(`Runner queue delay reached ${maxQueue}s.`);
             await core.summary.write();
