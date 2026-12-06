@@ -22,7 +22,7 @@ env:
 jobs:
   preflight:
     name: Fast Rust Preflight
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     env:
       CARGO_INCREMENTAL: 0
       RUSTC_WRAPPER: ${{ vars.PRIVATE_FORKS_ENABLED != 'true' && 'sccache' || '' }}
@@ -126,7 +126,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04]
+        os: [ubuntu-26.04]
         task: [tests, clippy]
     defaults:
       run:
@@ -197,7 +197,7 @@ jobs:
   test-local-python-binding:
     name: Local Marty Python Binding
     needs: build-core-python-wheels
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     env:
       CARGO_INCREMENTAL: 0
       RUSTC_WRAPPER: ${{ vars.PRIVATE_FORKS_ENABLED != 'true' && 'sccache' || '' }}
@@ -310,7 +310,7 @@ jobs:
 
   security:
     name: Security Audit
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -382,7 +382,7 @@ jobs:
 
   python-security:
     name: Python Security
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -432,14 +432,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04]
+        os: [ubuntu-26.04]
     steps:
       - name: Restore exact pinned Core wheels
         id: core-wheel-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: core-wheels
-          key: core-python-wheels-v5-ubuntu24.04-${{ runner.os }}-${{ runner.arch }}-py311-rust1971-maturin1141-${{ env.MARTY_CORE_REVISION }}
+          key: core-python-wheels-v6-ubuntu26.04-${{ runner.os }}-${{ runner.arch }}-py311-rust1971-maturin1141-${{ env.MARTY_CORE_REVISION }}
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -533,7 +533,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04]
+        os: [ubuntu-26.04]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -567,7 +567,7 @@ jobs:
 
   test-wasm:
     name: WASM Tests
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     defaults:
       run:
         working-directory: marty-credentials/rust/marty-rs
@@ -624,7 +624,7 @@ jobs:
 
   issuance-retirement-qualification:
     name: Python Retirement Guard
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -652,7 +652,7 @@ jobs:
     name: CI Gate
     if: always()
     needs: [preflight, test-rust, test-local-python-binding, security, python-security, build-core-python-wheels, test-python, test-wasm, issuance-retirement-qualification]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       actions: read
       contents: read

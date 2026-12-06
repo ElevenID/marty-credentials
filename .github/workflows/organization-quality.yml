@@ -20,12 +20,12 @@ permissions:
 
 jobs:
   workflow-quality:
-    uses: ElevenID/.github/.github/workflows/quality-workflows.yml@c155d9328e06a72ad2ece3492e5a8eaf1ca27f51
+    uses: ElevenID/.github/.github/workflows/quality-workflows.yml@21babe324306b4ce62e8794f76f32572a00e18b5
     with:
       policy-ref: 1cf3bd2234449617ef31347622615b48570a5ad9
   dependency-review:
     if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
-    uses: ElevenID/.github/.github/workflows/dependency-review.yml@1cf3bd2234449617ef31347622615b48570a5ad9
+    uses: ElevenID/.github/.github/workflows/dependency-review.yml@21babe324306b4ce62e8794f76f32572a00e18b5
 
   scorecard:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
