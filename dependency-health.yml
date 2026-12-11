@@ -10,26 +10,8 @@ dependencies:
     decision: replace
     advisories: [GHSA-7gcf-g7xr-8hxj, RUSTSEC-2021-0127]
     tracking-issue: https://github.com/ElevenID/marty-credentials/issues/17
-    review-after: 2026-12-06
-    rationale: >-
-      Re-reviewed 2026-11-29 against Cargo.lock, resolved native/Python/WASM metadata,
-      and the upstream manifest at
-      https://github.com/spruceid/ssi/blob/726f49e7fefbb726ff41deba331428088bfa782d/crates/claims/crates/jwt/Cargo.toml.
-      Upstream still declares serde_with 2.3.2 and https://github.com/spruceid/ssi/pull/706
-      remains closed unmerged. The exact retained ElevenID revision is
-      b1782727dff91f659622ebf1c45f582b72ff3840; its ssi-jwt 0.6.0 manifest at
-      https://github.com/ElevenID/ssi-elevenid/blob/b1782727dff91f659622ebf1c45f582b72ff3840/crates/claims/crates/jwt/Cargo.toml
-      has no serde_with dependency. GHSA-7gcf-g7xr-8hxj is fixed in serde_with 3.21.0;
-      all three resolved graphs contain only 3.22.0, directly required by
-      cedar-policy and cedar-policy-core 4.14.0. The reviewed advisory source is
-      https://github.com/github/advisory-database/blob/58921be9ec1f5236551d03761b6568a4014ef464/advisories/github-reviewed/2026/07/GHSA-7gcf-g7xr-8hxj/GHSA-7gcf-g7xr-8hxj.json.
-      The separate https://rustsec.org/advisories/RUSTSEC-2021-0127.html advisory
-      still reports serde_cbor as unmaintained with no patched versions.
-      The locked serde_cbor 0.11.2 has only ssi-data-integrity-suites 0.4.0 at the
-      same ElevenID revision as its direct reverse dependency in all three graphs.
-      Issue 17 retains the existing exception until a compatible SSI replacement;
-      narrow SSI crates remain required by supported credential verification.
-      Re-review the parser replacement at the 2026-12-06 checkpoint.
+    review-after: 2026-12-18
+    rationale: "Reviewed 2026-12-11 against the exact lock and published SSI JWT 0.6.0 and data-integrity suites 0.4.0. The locked SSI revision 8d6a78dbda3bba8b522b26b2afa471e697a87298 has no serde_with dependency in its JWT manifest. The resolved graph selects serde_with 3.22.0 and no owning_ref. The registry JWT still requires serde_with 2 and the suites still require serde_cbor 0.11.2. Continue upstream and parser compatibility qualification under the linked issue."
   - package: linked-data
     ecosystem: rust
     owner: ElevenID
@@ -103,21 +85,5 @@ dependencies:
     decision: retain
     advisories: [RUSTSEC-2023-0071]
     tracking-issue: https://github.com/ElevenID/marty-core/issues/361
-    review-after: 2026-12-06
-    rationale: >-
-      Re-reviewed 2026-11-29 against Cargo.lock, resolved native/Python/WASM metadata,
-      Core candidate 73256b72345b439a367de3f084ee00c1bef8c837 and
-      https://rustsec.org/advisories/RUSTSEC-2023-0071.html.
-      RustSec declares versions >=0.10.0 patched. The locked 0.9.10 remains affected.
-      Its only direct reverse dependencies are marty-crypto and marty-verification
-      0.2.2 at that Core candidate, both requiring ^0.9 with default features
-      disabled and std, sha2 and u64_digit selected.
-      Reviewed Core RSA, ISO 9796 and DG15 call sites use public verification and
-      public-key codecs; all three resolved graphs pass the existing KMS-only guard.
-      A Credentials-only lock update cannot satisfy those ^0.9 requirements
-      or remove the affected copy. Upgrade through the coordinated Core migration
-      in issue 361, then qualify RSA, certificate, JOSE, passport, mdoc, Python and
-      WASM behavior before propagating its exact revision. Retain the explicit
-      advisory watch at the 2026-12-06 migration checkpoint.
-      https://github.com/ElevenID/marty-credentials/issues/17 retains consumer acceptance.
-      The advisory remains unresolved in this graph, and remote key custody remains required.
+    review-after: 2026-12-18
+    rationale: "Reviewed 2026-12-11 against the exact lock, crates.io RSA and CMS releases, and RUSTSEC-2023-0071. RSA 0.10.0 is stable and patched. This graph still selects RSA 0.9.10 through Core's public-verification adapters. CMS 0.3.0-rc.2 supports RSA 0.10 with newer certificate and DER types. Core issue 361 tracks coordinated compatibility testing and preserves the public-verification-only RSA boundary. The only direct parents are marty-crypto and marty-verification."
