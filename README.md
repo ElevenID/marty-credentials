@@ -141,12 +141,20 @@ cargo test --locked --manifest-path rust/marty-rs/Cargo.toml --no-default-featur
 python -m pytest tests/unit
 ```
 
-For browser or Node.js consumers, build the Rust WASM target directly:
+### WebAssembly package checks
+
+CI uses Ubuntu 26.04 LTS on AMD64 and pins wasm-pack 0.15.1. Build the web
+package or run the packaged Node.js contract checks from the bindings directory:
 
 ```bash
 cd rust/marty-rs
 wasm-pack build --locked --target web --no-default-features --features wasm
+wasm-pack build --locked --target nodejs --no-default-features --features wasm
+node --test tests/packaged-wasm.cjs
 ```
+
+CI also builds the bundler target. The Node.js checks import the generated
+package and exercise the public credential offer and Open Badges interfaces.
 
 Open Badges verification uses `open_badge_ob3_verify`. The former
 `open_badge_ob2_verify` export is removed. Existing OB2 assertions must be
