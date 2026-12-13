@@ -286,6 +286,8 @@ jobs:
           core_build_pid=$!
           (
             cd marty-credentials
+            # Keep source lines for failures without full debug data in this CI-only wheel.
+            export CARGO_PROFILE_DEV_DEBUG=line-tables-only
             CARGO_BUILD_JOBS=2 maturin build --locked --manifest-path rust/marty-rs/Cargo.toml \
               --no-default-features --features python --out local-wheels
           ) &
@@ -595,8 +597,22 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
 
-      - name: Install wasm-pack
-        run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+      - name: Install pinned Linux AMD64 wasm-pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          asset=wasm-pack-v0.15.1-x86_64-unknown-linux-musl
+          scratch="$(mktemp -d "$RUNNER_TEMP/wasm-pack.XXXXXXXX")"
+          trap 'rm -rf "$scratch"' EXIT
+          curl --fail --location --silent --show-error --retry 3 \
+            --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 120 \
+            --max-filesize 2886204 --output "$scratch/wasm-pack.tar.gz" \
+            "https://github.com/wasm-bindgen/wasm-pack/releases/download/v0.15.1/$asset.tar.gz"
+          printf '%s  %s\n' 410101009739b9d01c7d5affaaad6e9c9a24b4cba6791a4805db8e89b9bf7af2 \
+            "$scratch/wasm-pack.tar.gz" | sha256sum --check --strict
+          tar -xOzf "$scratch/wasm-pack.tar.gz" "$asset/wasm-pack" > "$scratch/wasm-pack"
+          install -m 0755 "$scratch/wasm-pack" "$CARGO_HOME/bin/wasm-pack"
+          wasm-pack --version
 
       - name: Fetch locked private fork dependencies
         if: vars.PRIVATE_FORKS_ENABLED == 'true'
