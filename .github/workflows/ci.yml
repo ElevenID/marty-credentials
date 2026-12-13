@@ -23,11 +23,6 @@ jobs:
   preflight:
     name: Fast Rust Preflight
     runs-on: ubuntu-26.04
-    env:
-      CARGO_INCREMENTAL: 0
-      RUSTC_WRAPPER: ${{ vars.PRIVATE_FORKS_ENABLED != 'true' && 'sccache' || '' }}
-      SCCACHE_GHA_ENABLED: ${{ vars.PRIVATE_FORKS_ENABLED != 'true' }}
-      SCCACHE_GHA_RW_MODE: ${{ vars.PRIVATE_FORKS_ENABLED != 'true' && ((github.event_name == 'merge_group' || github.actor == 'dependabot[bot]') && 'READ_ONLY' || 'READ_WRITE') || '' }}
     defaults:
       run:
         working-directory: marty-credentials/rust/marty-rs
@@ -50,11 +45,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
         with:
           components: rustfmt
-      - name: Enable compiler cache
-        if: vars.PRIVATE_FORKS_ENABLED != 'true'
-        uses: ./marty-credentials/.github/actions/optional-sccache
-        with:
-          version: v0.16.0
       - name: Cache cargo
         if: vars.PRIVATE_FORKS_ENABLED != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
@@ -73,8 +63,6 @@ jobs:
 
       - name: Check formatting
         run: cargo fmt --all -- --check
-      - name: Check the native feature set
-        run: cargo check --locked --no-default-features --features native
       - name: Require KMS-only Core dependency graph
         shell: bash
         run: |
@@ -276,29 +264,46 @@ jobs:
           PRIVATE_FORKS_READ_TOKEN: ${{ secrets.PRIVATE_FORKS_READ_TOKEN }}
         run: python "$GITHUB_WORKSPACE/marty-credentials/.github/scripts/private-forks.py" fetch --manifest-path "$GITHUB_WORKSPACE/marty-core/Cargo.toml"
 
-      - name: Prebuild exact Core signed-status fixture test
+      - name: Install Python build dependencies and the compatibility wheel
+        working-directory: marty-credentials
+        run: |
+          # Build locally without installing the published Credentials package.
+          python -m pip install --disable-pip-version-check maturin==1.14.1 pytest cbor2 cryptography defusedxml
+          python -m pip install --disable-pip-version-check ../compatibility-wheels/marty_verification_py-*.whl
+
+      - name: Build the exact Core fixture and the local Python binding concurrently
         shell: bash
         run: |
           set -euo pipefail
           test "$(git -C marty-core rev-parse HEAD)" = "$MARTY_CORE_REVISION"
+
+          # Keep the locked feature graphs and target directories separate.
           cargo test --locked --manifest-path marty-core/Cargo.toml \
             --target-dir "$GITHUB_WORKSPACE/core-status-target" -j2 \
             -p marty-verification --no-default-features \
             --features kms-only,mdoc-status-verification --lib --no-run \
-            --message-format=json > core-status-build.json
+            --message-format=json > core-status-build.json &
+          core_build_pid=$!
+          (
+            cd marty-credentials
+            CARGO_BUILD_JOBS=2 maturin build --locked --manifest-path rust/marty-rs/Cargo.toml \
+              --no-default-features --features python --out local-wheels
+          ) &
+          binding_build_pid=$!
+
+          build_failed=0
+          wait "$core_build_pid" || build_failed=1
+          wait "$binding_build_pid" || build_failed=1
+          test "$build_failed" -eq 0
+
           binary="$(python marty-credentials/scripts/ci/locate_core_status_test.py \
             --messages core-status-build.json --core-checkout marty-core \
             --target-directory "$GITHUB_WORKSPACE/core-status-target")"
           echo "CORE_STATUS_TEST_BINARY=$binary" >> "$GITHUB_ENV"
 
-      - name: Build the local Python extension from the locked workspace
+      - name: Install the verified local Python build
         working-directory: marty-credentials
-        run: |
-          # This isolated binding job does not install the project package.
-          python -m pip install --disable-pip-version-check maturin==1.14.1 pytest cbor2 cryptography defusedxml
-          python -m pip install --disable-pip-version-check ../compatibility-wheels/marty_verification_py-*.whl
-          maturin build --locked --manifest-path rust/marty-rs/Cargo.toml --no-default-features --features python --out local-wheels
-          scripts/retry-command.sh python -m pip install --disable-pip-version-check local-wheels/*.whl
+        run: scripts/retry-command.sh python -m pip install --disable-pip-version-check local-wheels/*.whl
 
       - name: Exercise the local Python crypto boundaries
         working-directory: marty-credentials

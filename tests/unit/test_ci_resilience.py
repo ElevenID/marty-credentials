@@ -88,7 +88,6 @@ def test_compiler_cache_falls_back_without_suppressing_rust_gates() -> None:
     assert "continue-on-error:" not in CI
     for command in (
         "cargo fmt --all -- --check",
-        "cargo check --locked --no-default-features --features native",
         "cargo test --locked --lib --no-default-features --features native",
         "cargo test --locked --doc --no-default-features --features native",
         "cargo clippy --locked --no-default-features --features native -- -D warnings",
@@ -122,8 +121,13 @@ def test_private_push_skips_only_rust_warming() -> None:
 
 
 def test_local_optional_cache_action_is_checked_out_before_every_use() -> None:
+    preflight = CI.split("  preflight:", 1)[1].split("\n  test-rust:", 1)[0]
+    assert "cargo check --locked --no-default-features --features native" not in preflight
+    assert "optional-sccache" not in preflight
+    assert "Require KMS-only Core dependency graph" in preflight
+    assert "Require scalar credential digest feature selection" in preflight
+
     ci_jobs = {
-        "preflight": CI.split("  preflight:", 1)[1].split("\n  test-rust:", 1)[0],
         "test-rust": CI.split("  test-rust:", 1)[1].split("\n  test-local-python-binding:", 1)[0],
         "test-local-python-binding": CI.split("  test-local-python-binding:", 1)[1].split(
             "\n  security:", 1
@@ -155,6 +159,12 @@ def test_local_binding_installs_workspace_toolchain_components_before_maturin() 
     assert "toolchain: 1.97.1" in setup
     assert "components: clippy, rustfmt" in setup
     assert binding.index("components: clippy, rustfmt") < binding.index("maturin build")
+    assert 'test "$(git -C marty-core rev-parse HEAD)" = "$MARTY_CORE_REVISION"' in binding
+    status_test = binding.index('echo "CORE_STATUS_TEST_BINARY=$binary"')
+    for pid in ("core_build_pid", "binding_build_pid"):
+        assert binding.index(f'wait "${pid}" || build_failed=1') < status_test
+    assert binding.index('test "$build_failed" -eq 0') < status_test
+    assert status_test < binding.index("Exercise mdoc preparation and signed-status Python parity")
 
 
 def test_published_python_dependency_resolution_uses_bounded_retry() -> None:
