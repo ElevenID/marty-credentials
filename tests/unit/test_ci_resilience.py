@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import os
+import runpy
 import subprocess
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -175,3 +177,41 @@ def test_published_python_dependency_resolution_uses_bounded_retry() -> None:
     assert f"{retry} python -m pip install --disable-pip-version-check local-wheels/*.whl" in CI
     assert "python -m pytest tests/ -v" in PYTHON_CI
     assert "pytest rust/marty-rs/tests/python" in CI
+
+
+def test_markdown_scope_requires_the_exact_first_parent_and_regular_changes(tmp_path: Path) -> None:
+    classifier = runpy.run_path(str(ROOT / "scripts" / "ci_scope.py"))["scope"]
+
+    def run_git(*args: str) -> bytes:
+        return subprocess.check_output(["git", "-C", str(tmp_path), *args])
+
+    def commit(message: str) -> str:
+        run_git("add", "--all")
+        run_git("commit", "-qm", message)
+        return run_git("rev-parse", "HEAD").decode().strip()
+
+    run_git("init", "-q")
+    run_git("config", "user.name", "Scope fixture")
+    run_git("config", "user.email", "scope@example.invalid")
+    (tmp_path / "docs").mkdir()
+    readme = tmp_path / "README.md"
+    guide = tmp_path / "docs" / "Guide with spaces.md"
+    guide.write_text("Before")
+    readme.write_text("Before")
+    base = commit("base")
+    readme.write_text("After")
+    guide.write_text("After")
+    head = commit("documentation")
+    with patch.dict(classifier.__globals__, {"git": run_git}):
+        assert classifier(base, head) == "docs"
+        assert classifier("", head) == "full"
+        assert classifier(head, head) == "full"
+        assert classifier(base, base) == "full"
+
+        guide.write_text("Mixed documentation update")
+        (tmp_path / "Cargo.lock").write_text("dependencies")
+        mixed = commit("code and documentation")
+        assert classifier(head, mixed) == "full"
+        guide.unlink()
+        deleted = commit("deleted guide")
+        assert classifier(mixed, deleted) == "full"

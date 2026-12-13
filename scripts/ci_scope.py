@@ -1,0 +1,38 @@
+"""Select native builds conservatively from a GitHub candidate and its first parent."""
+
+import os
+import subprocess
+from pathlib import Path
+
+
+def git(*args: str) -> bytes:
+    return subprocess.check_output(["git", *args], stderr=subprocess.DEVNULL)
+
+
+def scope(base: str, head: str) -> str:
+    if not base or not head:
+        return "full"
+    try:
+        if git("rev-parse", "HEAD").strip().decode() != head:
+            return "full"
+        if git("rev-parse", "HEAD^1").strip().decode() != base:
+            return "full"
+        changes = git("diff", "--name-status", "--no-renames", "-z", base, head, "--")
+    except subprocess.CalledProcessError:
+        return "full"
+    if not changes:
+        return "full"
+
+    entries = changes.rstrip(b"\0").split(b"\0")
+    for status, path in zip(entries[::2], entries[1::2], strict=True):
+        is_documentation = path == b"README.md" or (path.startswith(b"docs/") and path.endswith(b".md"))
+        if status != b"M" or not is_documentation:
+            return "full"
+    return "docs"
+
+
+if __name__ == "__main__":
+    mode = scope(os.environ.get("BASE_SHA", ""), os.environ.get("HEAD_SHA", ""))
+    print(f"Credentials CI scope: {mode}")
+    with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+        print(f"mode={mode}", file=output)
