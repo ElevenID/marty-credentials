@@ -161,6 +161,7 @@ def test_local_binding_installs_workspace_toolchain_components_before_maturin() 
     assert "toolchain: 1.97.1" in setup
     assert "components: clippy, rustfmt" in setup
     assert binding.index("components: clippy, rustfmt") < binding.index("maturin build")
+    assert "CARGO_PROFILE_TEST_DEBUG=line-tables-only cargo test --locked " in binding
     assert 'test "$(git -C marty-core rev-parse HEAD)" = "$MARTY_CORE_REVISION"' in binding
     status_test = binding.index('echo "CORE_STATUS_TEST_BINARY=$binary"')
     for pid in ("core_build_pid", "binding_build_pid"):
@@ -198,6 +199,9 @@ def test_markdown_scope_requires_the_exact_first_parent_and_regular_changes(tmp_
     guide = tmp_path / "docs" / "Guide with spaces.md"
     guide.write_text("Before")
     readme.write_text("Before")
+    wasm = tmp_path / "rust" / "marty-rs" / "src" / "wasm_offer.rs"
+    wasm.parent.mkdir(parents=True)
+    wasm.write_text("Before")
     base = commit("base")
     readme.write_text("After")
     guide.write_text("After")
@@ -212,6 +216,21 @@ def test_markdown_scope_requires_the_exact_first_parent_and_regular_changes(tmp_
         run_git("commit", "-qm", "executable readme")
         executable = run_git("rev-parse", "HEAD").decode().strip()
         assert classifier(head, executable) == "full"
+        run_git("reset", "--hard", head)
+
+        wasm.write_text("Changed WASM adapter")
+        guide.write_text("Changed WASM guide")
+        wasm_head = commit("wasm and documentation")
+        assert classifier(head, wasm_head, "pull_request") == "wasm"
+        assert classifier(head, wasm_head, "merge_group") == "full"
+        assert classifier(head, wasm_head, "workflow_dispatch") == "full"
+        assert classifier(base, wasm_head, "pull_request") == "full"
+        run_git("reset", "--hard", head)
+
+        wasm.write_text("Changed WASM with native input")
+        wasm.with_name("lib.rs").write_text("Shared Rust entry point")
+        mixed_native = commit("wasm and shared entry point")
+        assert classifier(head, mixed_native, "pull_request") == "full"
         run_git("reset", "--hard", head)
 
         guide.write_text("Mixed documentation update")
