@@ -206,6 +206,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: marty-credentials
+          fetch-depth: 2
+
+      - name: Classify the exact candidate diff
+        id: scope
+        shell: bash
+        working-directory: marty-credentials
+        env:
+          BASE_SHA: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.sha }}
+        run: python3 scripts/ci_scope.py
 
       - name: Set up private fork helper runtime
         if: vars.PRIVATE_FORKS_ENABLED == 'true'
@@ -232,6 +242,7 @@ jobs:
           python-version: '3.11'
 
       - name: Download KMS-only verification wheel
+        if: steps.scope.outputs.mode != 'docs'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: core-python-Linux
@@ -276,6 +287,7 @@ jobs:
         run: python "$GITHUB_WORKSPACE/marty-credentials/.github/scripts/private-forks.py" fetch --manifest-path "$GITHUB_WORKSPACE/marty-core/Cargo.toml"
 
       - name: Install Python build dependencies and the compatibility wheel
+        if: steps.scope.outputs.mode != 'docs'
         working-directory: marty-credentials
         run: |
           # Build locally without installing the published Credentials package.
@@ -283,6 +295,7 @@ jobs:
           python -m pip install --disable-pip-version-check ../compatibility-wheels/marty_verification_py-*.whl
 
       - name: Build the exact Core fixture and the local Python binding concurrently
+        if: steps.scope.outputs.mode != 'docs'
         shell: bash
         run: |
           set -euo pipefail
@@ -315,14 +328,17 @@ jobs:
           echo "CORE_STATUS_TEST_BINARY=$binary" >> "$GITHUB_ENV"
 
       - name: Install the verified local Python build
+        if: steps.scope.outputs.mode != 'docs'
         working-directory: marty-credentials
         run: scripts/retry-command.sh python -m pip install --disable-pip-version-check local-wheels/*.whl
 
       - name: Exercise the local Python crypto boundaries
+        if: steps.scope.outputs.mode != 'docs'
         working-directory: marty-credentials
         run: pytest rust/marty-rs/tests/python -v
 
       - name: Exercise mdoc preparation and signed-status Python parity with disposable custody
+        if: steps.scope.outputs.mode != 'docs'
         working-directory: marty-credentials
         run: python scripts/test_mdoc_hsm_roundtrip.py --core-status-test-binary "$CORE_STATUS_TEST_BINARY"
 

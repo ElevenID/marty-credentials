@@ -208,6 +208,12 @@ def test_markdown_scope_requires_the_exact_first_parent_and_regular_changes(tmp_
         assert classifier(head, head) == "full"
         assert classifier(base, base) == "full"
 
+        run_git("update-index", "--chmod=+x", "README.md")
+        run_git("commit", "-qm", "executable readme")
+        executable = run_git("rev-parse", "HEAD").decode().strip()
+        assert classifier(head, executable) == "full"
+        run_git("reset", "--hard", head)
+
         guide.write_text("Mixed documentation update")
         (tmp_path / "Cargo.lock").write_text("dependencies")
         mixed = commit("code and documentation")

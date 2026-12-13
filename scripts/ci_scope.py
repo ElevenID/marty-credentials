@@ -17,16 +17,17 @@ def scope(base: str, head: str) -> str:
             return "full"
         if git("rev-parse", "HEAD^1").strip().decode() != base:
             return "full"
-        changes = git("diff", "--name-status", "--no-renames", "-z", base, head, "--")
+        changes = git("diff", "--raw", "--no-renames", "-z", base, head, "--")
     except subprocess.CalledProcessError:
         return "full"
     if not changes:
         return "full"
 
     entries = changes.rstrip(b"\0").split(b"\0")
-    for status, path in zip(entries[::2], entries[1::2], strict=True):
+    for change, path in zip(entries[::2], entries[1::2], strict=True):
         is_documentation = path == b"README.md" or (path.startswith(b"docs/") and path.endswith(b".md"))
-        if status != b"M" or not is_documentation:
+        old_mode, new_mode, _, _, status = change.split()
+        if (old_mode, new_mode, status) != (b":100644", b"100644", b"M") or not is_documentation:
             return "full"
     return "docs"
 
