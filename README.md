@@ -88,6 +88,10 @@ the Python adapters or establish interoperability or release readiness.
 
 ## Development checks
 
+CI runs on Ubuntu 26.04 LTS AMD64. See the
+[CI scope and native build access guide](docs/private-native-builds.md#authenticated-existing-ci)
+for the checks used on code and documentation changes.
+
 ### Retained mdoc HSM binding
 
 The internal `_marty_rs.prepare_mdoc_for_hsm` binding now retains Core's opaque

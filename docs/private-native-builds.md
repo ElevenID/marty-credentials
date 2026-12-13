@@ -24,12 +24,16 @@ run untrusted source with this reader.
 
 The required CI Gate checks formatting, the KMS-only and scalar dependency
 graphs, Python packaging compatibility with the pinned Core wheels, and security.
-For modifications limited to existing Markdown files under `docs/` and the
-root `README.md`, the native Rust test, Clippy, and WASM compile steps are
-skipped. Private-fork validation and the Python binding checks still run.
-Changes to code or dependencies, added or removed files, and manually dispatched
-CI run the full native checks. The scope is computed from the exact tested
-candidate and its first parent.
+For edits limited to existing regular, non-executable Markdown files under
+`docs/` and the root `README.md`, CI skips the native Rust tests, Clippy, WASM
+builds and packaged Node checks, and the local Python binding rebuild and its
+signed-status parity tests. Private-fork validation, dependency and security
+audits, and the separate Python package compatibility checks using pinned
+Core wheels still run.
+
+The workflow compares the exact candidate with its first parent. Code,
+dependency or workflow changes, additions, removals, file mode changes, manual
+dispatches, and comparisons CI cannot verify use the full path.
 
 The credentials workspace uses its root `Cargo.lock` even
 when building the nested `rust/marty-rs` manifest. Core wheel production fetches
