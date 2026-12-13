@@ -22,9 +22,16 @@ branch before native validation. Merge-queue admission remains subject to the
 existing required checks and review rules. Do not use `pull_request_target` to
 run untrusted source with this reader.
 
-Native bindings, KMS and scalar dependency-graph checks, Python bindings,
-Python contract tests, WASM builds, and the existing CI Gate remain in their
-original workflows. The credentials workspace uses its root `Cargo.lock` even
+The required CI Gate checks formatting, the KMS-only and scalar dependency
+graphs, Python packaging compatibility with the pinned Core wheels, and security.
+For modifications limited to existing Markdown files under `docs/` and the
+root `README.md`, the native Rust test, Clippy, and WASM compile steps are
+skipped. Private-fork validation and the Python binding checks still run.
+Changes to code or dependencies, added or removed files, and manually dispatched
+CI run the full native checks. The scope is computed from the exact tested
+candidate and its first parent.
+
+The credentials workspace uses its root `Cargo.lock` even
 when building the nested `rust/marty-rs` manifest. Core wheel production fetches
 the separately checked-out, pinned Core workspace using that workspace's own
 lockfile. The two dependency graphs are not repinned or combined.
