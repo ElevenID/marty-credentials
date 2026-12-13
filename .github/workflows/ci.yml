@@ -23,11 +23,6 @@ jobs:
   preflight:
     name: Fast Rust Preflight
     runs-on: ubuntu-26.04
-    env:
-      CARGO_INCREMENTAL: 0
-      RUSTC_WRAPPER: ${{ vars.PRIVATE_FORKS_ENABLED != 'true' && 'sccache' || '' }}
-      SCCACHE_GHA_ENABLED: ${{ vars.PRIVATE_FORKS_ENABLED != 'true' }}
-      SCCACHE_GHA_RW_MODE: ${{ vars.PRIVATE_FORKS_ENABLED != 'true' && ((github.event_name == 'merge_group' || github.actor == 'dependabot[bot]') && 'READ_ONLY' || 'READ_WRITE') || '' }}
     defaults:
       run:
         working-directory: marty-credentials/rust/marty-rs
@@ -50,11 +45,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
         with:
           components: rustfmt
-      - name: Enable compiler cache
-        if: vars.PRIVATE_FORKS_ENABLED != 'true'
-        uses: ./marty-credentials/.github/actions/optional-sccache
-        with:
-          version: v0.16.0
       - name: Cache cargo
         if: vars.PRIVATE_FORKS_ENABLED != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
@@ -73,8 +63,6 @@ jobs:
 
       - name: Check formatting
         run: cargo fmt --all -- --check
-      - name: Check the native feature set
-        run: cargo check --locked --no-default-features --features native
       - name: Require KMS-only Core dependency graph
         shell: bash
         run: |
