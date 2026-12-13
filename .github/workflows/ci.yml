@@ -123,6 +123,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: marty-credentials
+          fetch-depth: 2
+
+      - name: Classify the exact candidate diff
+        id: scope
+        shell: bash
+        working-directory: marty-credentials
+        env:
+          BASE_SHA: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.sha }}
+        run: python3 scripts/ci_scope.py
 
       - name: Set up private fork helper runtime
         if: vars.PRIVATE_FORKS_ENABLED == 'true'
@@ -137,15 +147,16 @@ jobs:
         run: python "$GITHUB_WORKSPACE/marty-credentials/.github/scripts/private-forks.py" check
 
       - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
+        if: steps.scope.outputs.mode != 'docs'
 
       - name: Enable compiler cache
-        if: vars.PRIVATE_FORKS_ENABLED != 'true'
+        if: steps.scope.outputs.mode != 'docs' && vars.PRIVATE_FORKS_ENABLED != 'true'
         uses: ./marty-credentials/.github/actions/optional-sccache
         with:
           version: v0.16.0
 
       - name: Cache cargo
-        if: vars.PRIVATE_FORKS_ENABLED != 'true'
+        if: steps.scope.outputs.mode != 'docs' && vars.PRIVATE_FORKS_ENABLED != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: |
@@ -162,22 +173,22 @@ jobs:
         run: python "$GITHUB_WORKSPACE/marty-credentials/.github/scripts/private-forks.py" fetch --manifest-path "$GITHUB_WORKSPACE/marty-credentials/Cargo.toml"
 
       - name: Compile native bindings and run unit tests
-        if: matrix.task == 'tests'
+        if: steps.scope.outputs.mode != 'docs' && matrix.task == 'tests'
         # Python and WASM bindings are exercised in their dedicated jobs. PyO3's
         # extension-module mode intentionally does not link libpython, so it
         # cannot be linked into a native Rust test harness.
         run: cargo test --locked --lib --no-default-features --features native
 
       - name: Retain Rust documentation tests
-        if: matrix.task == 'tests'
+        if: steps.scope.outputs.mode != 'docs' && matrix.task == 'tests'
         run: cargo test --locked --doc --no-default-features --features native
 
       - name: Verify mdoc digest commitments and scalar execution
-        if: matrix.task == 'tests'
+        if: steps.scope.outputs.mode != 'docs' && matrix.task == 'tests'
         run: cargo test --locked --test isomdl_digest_semantics --no-default-features --features isomdl-digest-tests
 
       - name: Run clippy
-        if: matrix.task == 'clippy'
+        if: steps.scope.outputs.mode != 'docs' && matrix.task == 'clippy'
         # Python and WASM features target different link environments and must
         # not be combined in one all-features build.
         run: cargo clippy --locked --no-default-features --features native -- -D warnings
@@ -582,6 +593,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: marty-credentials
+          fetch-depth: 2
+
+      - name: Classify the exact candidate diff
+        id: scope
+        shell: bash
+        working-directory: marty-credentials
+        env:
+          BASE_SHA: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.sha }}
+        run: python3 scripts/ci_scope.py
 
       - name: Set up private fork helper runtime
         if: vars.PRIVATE_FORKS_ENABLED == 'true'
@@ -596,8 +617,10 @@ jobs:
         run: python "$GITHUB_WORKSPACE/marty-credentials/.github/scripts/private-forks.py" check
 
       - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
+        if: steps.scope.outputs.mode != 'docs'
 
       - name: Install pinned Linux AMD64 wasm-pack
+        if: steps.scope.outputs.mode != 'docs'
         shell: bash
         run: |
           set -euo pipefail
@@ -623,15 +646,19 @@ jobs:
         run: python "$GITHUB_WORKSPACE/marty-credentials/.github/scripts/private-forks.py" fetch --manifest-path "$GITHUB_WORKSPACE/marty-credentials/Cargo.toml"
 
       - name: Build WASM (web target)
+        if: steps.scope.outputs.mode != 'docs'
         run: wasm-pack build --locked --target web --no-default-features --features wasm
 
       - name: Build WASM (nodejs target)
+        if: steps.scope.outputs.mode != 'docs'
         run: wasm-pack build --locked --target nodejs --no-default-features --features wasm
 
       - name: Test packaged WASM (nodejs target)
+        if: steps.scope.outputs.mode != 'docs'
         run: node --test tests/packaged-wasm.cjs
 
       - name: Build WASM (bundler target)
+        if: steps.scope.outputs.mode != 'docs'
         run: wasm-pack build --locked --target bundler --no-default-features --features wasm
 
   issuance-retirement-qualification:
