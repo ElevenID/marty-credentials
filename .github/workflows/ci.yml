@@ -165,7 +165,7 @@ jobs:
           key: ${{ runner.os }}-${{ runner.arch }}-rust-stable-inputs-${{ hashFiles('marty-credentials/Cargo.lock') }}
 
       - name: Fetch locked private fork dependencies
-        if: steps.scope.outputs.mode == 'full' && vars.PRIVATE_FORKS_ENABLED == 'true'
+        if: vars.PRIVATE_FORKS_ENABLED == 'true'
         shell: bash
         working-directory: ${{ github.workspace }}
         env:
@@ -230,7 +230,7 @@ jobs:
         run: python "$GITHUB_WORKSPACE/marty-credentials/.github/scripts/private-forks.py" check
 
       - name: Check out exact Core source for signed-status Python parity
-        if: steps.scope.outputs.mode == 'full'
+        if: steps.scope.outputs.mode == 'full' || vars.PRIVATE_FORKS_ENABLED == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: ElevenID/marty-core
@@ -251,7 +251,7 @@ jobs:
           path: compatibility-wheels
 
       - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
-        if: steps.scope.outputs.mode == 'full'
+        if: steps.scope.outputs.mode == 'full' || vars.PRIVATE_FORKS_ENABLED == 'true'
         with:
           toolchain: 1.97.1
           # Match rust-toolchain.toml before maturin enters the workspace;
@@ -274,7 +274,7 @@ jobs:
           key: ${{ runner.os }}-${{ runner.arch }}-rust-stable-inputs-${{ hashFiles('marty-credentials/Cargo.lock') }}
 
       - name: Fetch locked private fork dependencies
-        if: steps.scope.outputs.mode == 'full' && vars.PRIVATE_FORKS_ENABLED == 'true'
+        if: vars.PRIVATE_FORKS_ENABLED == 'true'
         shell: bash
         working-directory: ${{ github.workspace }}
         env:
@@ -282,7 +282,7 @@ jobs:
         run: python "$GITHUB_WORKSPACE/marty-credentials/.github/scripts/private-forks.py" fetch --manifest-path "$GITHUB_WORKSPACE/marty-credentials/Cargo.toml"
 
       - name: Fetch locked Core dependencies for signed-status parity
-        if: steps.scope.outputs.mode == 'full' && vars.PRIVATE_FORKS_ENABLED == 'true'
+        if: vars.PRIVATE_FORKS_ENABLED == 'true'
         shell: bash
         working-directory: ${{ github.workspace }}
         env:
