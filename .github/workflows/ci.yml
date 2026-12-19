@@ -230,6 +230,7 @@ jobs:
         run: python "$GITHUB_WORKSPACE/marty-credentials/.github/scripts/private-forks.py" check
 
       - name: Check out exact Core source for signed-status Python parity
+        if: steps.scope.outputs.mode == 'full' || vars.PRIVATE_FORKS_ENABLED == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: ElevenID/marty-core
@@ -238,6 +239,7 @@ jobs:
           persist-credentials: false
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        if: steps.scope.outputs.mode == 'full'
         with:
           python-version: '3.11'
 
@@ -249,6 +251,7 @@ jobs:
           path: compatibility-wheels
 
       - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
+        if: steps.scope.outputs.mode == 'full' || vars.PRIVATE_FORKS_ENABLED == 'true'
         with:
           toolchain: 1.97.1
           # Match rust-toolchain.toml before maturin enters the workspace;
@@ -256,13 +259,13 @@ jobs:
           components: clippy, rustfmt
 
       - name: Enable compiler cache
-        if: vars.PRIVATE_FORKS_ENABLED != 'true'
+        if: steps.scope.outputs.mode == 'full' && vars.PRIVATE_FORKS_ENABLED != 'true'
         uses: ./marty-credentials/.github/actions/optional-sccache
         with:
           version: v0.16.0
 
       - name: Cache cargo
-        if: vars.PRIVATE_FORKS_ENABLED != 'true'
+        if: steps.scope.outputs.mode == 'full' && vars.PRIVATE_FORKS_ENABLED != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: |

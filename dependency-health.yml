@@ -10,8 +10,8 @@ dependencies:
     decision: replace
     advisories: [GHSA-7gcf-g7xr-8hxj, RUSTSEC-2021-0127]
     tracking-issue: https://github.com/ElevenID/marty-credentials/issues/17
-    review-after: 2026-12-18
-    rationale: "Reviewed 2026-12-11 against the exact lock and published SSI JWT 0.6.0 and data-integrity suites 0.4.0. The locked SSI revision 8d6a78dbda3bba8b522b26b2afa471e697a87298 has no serde_with dependency in its JWT manifest. The resolved graph selects serde_with 3.22.0 and no owning_ref. The registry JWT still requires serde_with 2 and the suites still require serde_cbor 0.11.2. Continue upstream and parser compatibility qualification under the linked issue."
+    review-after: 2026-12-25
+    rationale: "Reviewed 2026-12-18 against this candidate Cargo.lock, https://docs.rs/crate/ssi-jwt/latest, https://docs.rs/crate/ssi-data-integrity-suites/latest and https://github.com/advisories/ghsa-7gcf-g7xr-8hxj. SSI JWT 0.6.0 from ElevenID revision 8d6a78dbda3bba8b522b26b2afa471e697a87298 has no serde_with lock edge. The candidate resolves only serde_with 3.22.0 (above the 3.21.0 advisory fix) and no owning_ref; SSI suites remain the sole serde_cbor 0.11.2 parent. Registry SSI JWT still requires serde_with 2.3.2, while RustSec RUSTSEC-2021-0127 lists no patched serde_cbor release. Retain the exact fork and existing parser qualification under issue 17."
   - package: linked-data
     ecosystem: rust
     owner: ElevenID
@@ -85,5 +85,5 @@ dependencies:
     decision: retain
     advisories: [RUSTSEC-2023-0071]
     tracking-issue: https://github.com/ElevenID/marty-core/issues/361
-    review-after: 2026-12-18
-    rationale: "Reviewed 2026-12-11 against the exact lock, crates.io RSA and CMS releases, and RUSTSEC-2023-0071. RSA 0.10.0 is stable and patched. This graph still selects RSA 0.9.10 through Core's public-verification adapters. CMS 0.3.0-rc.2 supports RSA 0.10 with newer certificate and DER types. Core issue 361 tracks coordinated compatibility testing and preserves the public-verification-only RSA boundary. The only direct parents are marty-crypto and marty-verification."
+    review-after: 2026-12-25
+    rationale: "Reviewed 2026-12-18 against this candidate Cargo.lock, the exact Core pin 73256b72345b439a367de3f084ee00c1bef8c837 public RSA adapter and https://rustsec.org/advisories/RUSTSEC-2023-0071.html. The locked RSA 0.9.10 is affected; RustSec identifies 0.10.0 as patched. The sole direct lock parents remain marty-crypto and marty-verification; the inspected adapter exposes verification and public-key inspection rather than signing. CMS 0.2.3 remains selected. Preserve the existing public-verification-only boundary and require Core issue 361's coordinated CMS/certificate migration and consumer qualification before changing it. No advisory clearance or runtime qualification is implied."
