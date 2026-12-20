@@ -148,6 +148,89 @@ class PrivateForkAccessTests(unittest.TestCase):
                                  if key.startswith("GIT_CONFIG_")))
             self.assertEqual(sorted(p.name for p in Path(directory).iterdir()), ["Cargo.toml", "event.json"])
 
+    def test_opt_in_target_scope_keeps_fetch_locked_and_token_local(self):
+        env, event = self.context()
+        with tempfile.TemporaryDirectory() as directory:
+            event_path = Path(directory) / "event.json"
+            event_path.write_text(json.dumps(event))
+            manifest = Path(directory) / "Cargo.toml"
+            manifest.write_text("[workspace]\n")
+            env.update(GITHUB_EVENT_PATH=str(event_path), PRIVATE_FORKS_READ_TOKEN="test-reader-value")
+            args = argparse.Namespace(command="fetch", container=False, token_file=None,
+                                      manifest_path=[str(manifest)], package=None,
+                                      target=["host-tuple", "wasm32-unknown-unknown"])
+            observed = []
+
+            def run(command, *, env, check):
+                observed.append((command, dict(env), check))
+
+            with patch.dict(os.environ, env, clear=True), patch.object(subprocess, "run", side_effect=run):
+                private_forks.fetch(args)
+                self.assertNotIn("PRIVATE_FORKS_READ_TOKEN", os.environ)
+            self.assertEqual(len(observed), 1)
+            command, child, checked = observed[0]
+            self.assertEqual(command, [
+                "cargo", "fetch", "--locked", "--manifest-path", str(manifest),
+                "--target", "host-tuple", "--target", "wasm32-unknown-unknown",
+            ])
+            self.assertTrue(checked)
+            self.assertEqual(child["PRIVATE_FORKS_READ_TOKEN"], "test-reader-value")
+
+    def test_target_scope_rejects_custom_targets_and_update_before_fetch(self):
+        env, event = self.context()
+        with tempfile.TemporaryDirectory() as directory:
+            event_path = Path(directory) / "event.json"
+            event_path.write_text(json.dumps(event))
+            env.update(GITHUB_EVENT_PATH=str(event_path), PRIVATE_FORKS_READ_TOKEN="test-reader-value")
+            for command, targets in (
+                    ("fetch", ["../../custom-target.json"]),
+                    ("fetch", ["--config"]),
+                    ("fetch", ["host-tuple", "host-tuple"]),
+                    ("update-core", ["host-tuple"])):
+                args = argparse.Namespace(command=command, container=False, token_file=None,
+                                          manifest_path=None, package=None, target=targets)
+                with self.subTest(command=command, targets=targets), patch.dict(os.environ, env, clear=True), patch.object(subprocess, "run") as run:
+                    with self.assertRaises(ValueError):
+                        private_forks.fetch(args)
+                    run.assert_not_called()
+
+    def test_scoped_ci_fetches_only_when_the_existing_build_is_selected(self):
+        workflow = (HELPER.parents[1] / "workflows/ci.yml").read_text()
+        flag = "vars.PRIVATE_FORKS_ENABLED == 'true'"
+        full = "steps.scope.outputs.mode == 'full'"
+        wasm = "steps.scope.outputs.mode != 'docs'"
+        command = 'python "$GITHUB_WORKSPACE/marty-credentials/.github/scripts/private-forks.py" fetch --manifest-path '
+        credentials = command + '"$GITHUB_WORKSPACE/marty-credentials/Cargo.toml"'
+        core = command + '"$GITHUB_WORKSPACE/marty-core/Cargo.toml"'
+        expected = (
+            ("test-rust", "test-local-python-binding", full, (credentials + " --target host-tuple",)),
+            ("test-local-python-binding", "security", full, (credentials, core)),
+            ("test-wasm", "issuance-retirement-qualification", wasm, (credentials,)),
+        )
+        for name, next_job, scope, commands in expected:
+            with self.subTest(job=name):
+                body = workflow.split(f"  {name}:\n", 1)[1].split(f"\n  {next_job}:\n", 1)[0]
+                self.assertIn("run: python3 scripts/ci_scope.py", body)
+                self.assertIn(f"name: Require trusted private fork access\n        if: {flag}\n", body)
+                self.assertEqual(len(commands), body.count(f"if: {flag} && {scope}\n"))
+                for run in commands:
+                    self.assertIn(f"run: {run}\n", body + "\n")
+                self.assertEqual(len(commands), body.count("secrets.PRIVATE_FORKS_READ_TOKEN"))
+                self.assertLess(body.index("Classify the exact candidate diff"), body.index("Require trusted private fork access"))
+                self.assertLess(body.index("Require trusted private fork access"), body.index("secrets.PRIVATE_FORKS_READ_TOKEN"))
+        for name, next_job in (("preflight", "test-rust"), ("security", "python-security")):
+            body = workflow.split(f"  {name}:\n", 1)[1].split(f"\n  {next_job}:\n", 1)[0]
+            self.assertIn(f"name: Fetch locked private fork dependencies\n        if: {flag}\n", body)
+            self.assertIn(f"run: {credentials}\n", body)
+            self.assertNotIn("--target host-tuple", body)
+        binding = workflow.split("  test-local-python-binding:\n", 1)[1].split("\n  security:\n", 1)[0]
+        self.assertIn(f"name: Check out exact Core source for signed-status Python parity\n        if: {full}\n", binding)
+        self.assertNotIn(full + " || " + flag, binding)
+        # Keep broad preflight metadata, the security audit, and release acquisitions.
+        wheels = workflow.split("  build-core-python-wheels:\n", 1)[1].split("\n  test-python:\n", 1)[0]
+        self.assertIn(f"run: {core}\n", wheels)
+        self.assertNotIn("--target host-tuple", wheels)
+
     def test_missing_reader_fails_before_cargo(self):
         env, event = self.context()
         with tempfile.TemporaryDirectory() as directory:
