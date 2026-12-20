@@ -1,9 +1,9 @@
 {
   "repository": "ElevenID/marty-core",
   "path": ".github/scripts/private-forks.py",
-  "revision": "8b44b7713d4c54171912b502fbb21e859c3d55e4",
-  "source_sha256": "dab5eb206c9548f3a1074f604b9e516058ed4094415cb05df0036eda935f8fc4",
-  "generated_sha256": "dab5eb206c9548f3a1074f604b9e516058ed4094415cb05df0036eda935f8fc4",
+  "revision": "a8735a9cd980b4442a5cb61a5b72a487e6648cf2",
+  "source_sha256": "14f9e770a0eb583139ced0dd7e63b5d1ed4bb7def411e128ba9fc1b65835d42a",
+  "generated_sha256": "14f9e770a0eb583139ced0dd7e63b5d1ed4bb7def411e128ba9fc1b65835d42a",
   "policy": {
     "consumers": [
       "ElevenID/marty-core",
